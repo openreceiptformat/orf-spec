@@ -15,6 +15,7 @@
 4. [Field Definitions](#field-definitions)
 5. [Implementation Guidelines](#implementation-guidelines)
 6. [Security Considerations](#security-considerations)
+   - [Signing and Verification](#signing-and-verification)
 7. [Examples](#examples)
 8. [International Compliance](international-compliance.md)
 
@@ -172,9 +173,76 @@ No core field should imply identity.
 
 ### Authenticity
 
-- Consider digital signatures for high-value receipts
-- Use HMAC or JWT for receipt authenticity verification
-- Merchant certificates could validate receipt origin
+A receipt MAY be signed so that anyone holding a copy can later show it has not been altered.
+See [Signing and Verification](#signing-and-verification).
+
+## Signing and Verification
+
+Signing is optional. An issuer that signs MUST follow this section so that any consumer can verify
+the result.
+
+### The `trust` object
+
+| Field | Required when signed | Meaning |
+|-------|----------------------|---------|
+| `signature` | yes | Ed25519 signature (RFC 8032) of the signed bytes, base64 (RFC 4648, with padding) |
+| `signed_by` | yes | HTTPS URL of the signer's public key document |
+| `hash` | no | SHA-256 of the signed bytes, lowercase hex. A convenience for indexing; it proves nothing by itself |
+| `hash_algorithm` | if `hash` is present | `"SHA-256"` |
+
+### The signed bytes
+
+1. Take the whole receipt object.
+2. Remove the top-level `trust` member.
+3. Remove `extensions.ereceipts`, and then `extensions` itself if it is now empty. This is where a
+   consumer application may add its own notes (folders, tags) without breaking the signature.
+4. Serialise the result with the JSON Canonicalization Scheme (RFC 8785) and encode it as UTF-8.
+
+Every other member is covered, including members this specification does not define.
+
+```json
+"trust": {
+  "hash": "<sha-256, hex>",
+  "hash_algorithm": "SHA-256",
+  "signature": "<base64>",
+  "signed_by": "https://receipts.example.com/.well-known/orf-keys/4f2a9c1e8b7d6a50"
+}
+```
+
+### The public key document
+
+`GET` on the `signed_by` URL returns:
+
+```json
+{
+  "id": "4f2a9c1e8b7d6a50",
+  "algorithm": "Ed25519",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----\n",
+  "created": "2026-12-29T00:00:00Z"
+}
+```
+
+`publicKey` is a PEM-encoded SubjectPublicKeyInfo. A key document MUST stay available, unchanged,
+for at least as long as the receipts signed with it may need to be checked. Tax and company law
+commonly require 5 to 10 years.
+
+### Verifying
+
+1. If there is no `trust.signature`, the receipt is **unverified**.
+2. Obtain the public key. A verifier MUST decide which hosts it trusts from the `signed_by` URL; it
+   MUST NOT treat a receipt as trustworthy merely because the signature matches a key that the
+   receipt itself points to. It SHOULD show the signer's host name to the user.
+3. Rebuild the signed bytes and verify the signature.
+4. Report **verified** (with the signer's host) or **altered**. If the key cannot be obtained,
+   report **unverified**, not altered.
+
+A valid signature shows that the holder of that key issued this content. It does not by itself show
+that the merchant named on the receipt is who the receipt says, and it does not replace fiscal
+signatures required by a jurisdiction (see the international compliance notes).
+
+An issuer MUST NOT replace a signature that is already present.
+
+A worked example with its public key is in [`examples/signed/`](examples/signed/).
 
 ## Examples
 
@@ -196,6 +264,7 @@ This specification is released under CC0 1.0 Universal. Anyone may implement wit
 ## Changelog
 
 - **v1.0 (2024-12-28)**: Initial draft release
+- **Proposed (2026-12-29)**: Signing and verification of receipts (optional)
 
 ## Contributors
 

@@ -137,10 +137,10 @@
     "trust": {
       "type": "object",
       "properties": {
-        "hash": { "type": "string" },
-        "hash_algorithm": { "type": "string" },
-        "signature": { "type": "string" },
-        "signed_by": { "type": "string" }
+        "hash": { "type": "string", "description": "SHA-256 of the signed bytes, lowercase hex" },
+        "hash_algorithm": { "type": "string", "description": "SHA-256" },
+        "signature": { "type": "string", "description": "Ed25519 signature of the RFC 8785 canonical receipt without trust, base64" },
+        "signed_by": { "type": "string", "description": "HTTPS URL of the signer's public key document" }
       }
     },
 
