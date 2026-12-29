@@ -98,10 +98,12 @@ We're building this in the open and welcome contributions:
 **Consumer Apps:**
 - [Tommy the Tapir](https://github.com/openreceiptformat/Tommy-the-Tapir/tree/main) - iOS reference implementation (open source, contributions welcome!)
 - [Recipta](https://github.com/openreceiptformat/recipta) - Android reference implementation (open source, contributions welcome!)
+- [Receipt capture](https://labs.craiglambie.com/work/apps/receipt-capture/)- Android app that scans paper receipts and creates ORF files for the resulting itemised products/services list - with option to save ORF files from PDF/A files with embedded ORF or a QR code from the next app
+- [eReceipts by Craig Lambie](https://ereceipts.craiglambie.com/) - Customer can scan the QR code provided by the business side and then save the receipt for later.
 - *Your app here - submit a PR!*
 
 **POS Integrations:**
-- *Coming soon*
+- [ORF Server for Shopify and Square](https://ereceipts.craiglambie.com/) - Web interface for Square and Shopify apps that runs ORF server - creating an ORF URL for every receipt issued by a business using Square or Shop with ability to show the QR code to the customer to scan and then download or save the ORF file to an app that supports the format. Like the consumer side of the app mentioned above.
 
 ## Working Group
 
